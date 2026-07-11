@@ -29,7 +29,7 @@
             <li class="menu-item active">
                 <a href="#" class="menu-link" data-tab="control-center">
                     <i class="fas fa-ship"></i>
-                    <span>Control Center</span>
+                    <span>Dashboard</span>
                 </a>
             </li>
             <li class="menu-item">
@@ -68,7 +68,7 @@
         
         <!-- HEADER TOPBAR -->
         <header class="top-header">
-            <h1 class="page-title" id="header-page-title">Control Center</h1>
+            <h1 class="page-title" id="header-page-title">Dashboard</h1>
             <div class="header-status">
                 <div class="status-badge">
                     <span class="status-dot active"></span>
@@ -84,7 +84,7 @@
         <!-- DASHBOARD CONTAINER -->
         <main class="content-body">
 
-            <!-- TAB 1: LOGISTICS CONTROL CENTER -->
+            <!-- TAB 1: LOGISTICS DASHBOARD -->
             <div class="tab-content-panel active" id="control-center-tab">
                 <div class="row">
                     <!-- PANEL KIRI RINGKAS: OVERVIEW & SMART FILTERS -->
