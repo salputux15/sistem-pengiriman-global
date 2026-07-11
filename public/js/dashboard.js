@@ -9,6 +9,7 @@ let mapRoutes = [];
 let mapMarkers = [];
 let charts = {};
 let favoriteCountries = ['Indonesia', 'Germany'];
+let activeWeatherMarker = null;
 
 // Lexicon Dictionaries for Sentiment Analysis (matches reference PDF)
 const positiveWords = ['growth', 'increase', 'profit', 'stable', 'improve', 'success', 'recovery', 'strong', 'stabil', 'meningkat', 'aman', 'lancar', 'untung', 'pulih'];
@@ -29,6 +30,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 5. Initialize Smart Filters
     initSmartFilters();
+
+    // 5b. Initialize Main Country Selector
+    initMainCountrySelector();
 
     // 6. Setup Shipment Table Expandables
     initShipmentExpandables();
@@ -1139,3 +1143,113 @@ window.addUserSim = function() {
     adminUsersList.push({ name, email, role });
     renderAdminUsers();
 };
+
+/* ==========================================================================
+   MAIN DASHBOARD COUNTRY METEO & RISK INTEGRATION
+   ========================================================================== */
+function initMainCountrySelector() {
+    const mainSelect = document.getElementById('main-country-select');
+    if (!mainSelect) return;
+    
+    mainSelect.addEventListener('change', function() {
+        const countryName = this.value;
+        updateMainCountryWeatherInfo(countryName);
+    });
+}
+
+function updateMainCountryWeatherInfo(countryName) {
+    const countryData = globalCountriesData[countryName];
+    if (!countryData) return;
+
+    // Show info div, hide placeholder
+    document.getElementById('main-country-info').style.display = 'block';
+    document.getElementById('main-country-placeholder').style.display = 'none';
+
+    // Calculate risk
+    const scores = calculateRiskScore(countryData);
+    let riskColor = 'var(--lime-electric)';
+    let riskLabel = 'Low Risk';
+    let badgeClass = 'risk-low';
+    if (scores.total >= 30 && scores.total < 60) {
+        riskColor = 'var(--electric-orange)';
+        riskLabel = 'Medium Risk';
+        badgeClass = 'risk-medium';
+    } else if (scores.total >= 60) {
+        riskColor = '#EF4444';
+        riskLabel = 'High Risk';
+        badgeClass = 'risk-high';
+    }
+
+    // Set values
+    document.getElementById('main-country-name').innerText = countryData.name + " (" + countryData.code + ")";
+    const badge = document.getElementById('main-country-risk-badge');
+    badge.innerText = `${scores.total}% - ${riskLabel}`;
+    badge.className = `badge ${badgeClass}`;
+    badge.style.backgroundColor = riskColor;
+
+    document.getElementById('main-country-gdp').innerText = countryData.gdp;
+    document.getElementById('main-country-inf').innerText = countryData.inflation;
+    document.getElementById('main-country-ex').innerText = countryData.exchange_rate;
+
+    document.getElementById('main-country-temp').innerText = countryData.weather.temp + '°C';
+    document.getElementById('main-country-rain').innerText = countryData.weather.rain + ' mm';
+    document.getElementById('main-country-wind').innerText = countryData.weather.wind + ' km/h';
+    document.getElementById('main-country-storm').innerText = countryData.weather.storm + ' Risk';
+
+    // Update Map View
+    const port = globalPortsData.find(p => p.country === countryName);
+    if (port && map) {
+        // Fly to coordinate
+        map.flyTo([port.lat, port.lng], 4, {
+            animate: true,
+            duration: 1.5
+        });
+
+        // Add visual weather overlay marker at the port location
+        if (activeWeatherMarker) {
+            map.removeLayer(activeWeatherMarker);
+        }
+
+        let weatherIconHtml = '';
+        let weatherColor = 'var(--lime-electric)';
+        if (countryData.weather.storm === 'High') {
+            weatherIconHtml = '<i class="fas fa-cloud-showers-heavy text-danger"></i>';
+            weatherColor = '#EF4444';
+        } else if (countryData.weather.storm === 'Medium') {
+            weatherIconHtml = '<i class="fas fa-cloud-sun-rain text-warning"></i>';
+            weatherColor = 'var(--electric-orange)';
+        } else {
+            weatherIconHtml = '<i class="fas fa-sun text-success"></i>';
+            weatherColor = 'var(--lime-electric)';
+        }
+
+        // Custom div icon for weather warning
+        const weatherIcon = L.divIcon({
+            className: 'custom-weather-icon',
+            html: `<div style="
+                background-color: rgba(15, 23, 42, 0.95);
+                border: 2px solid ${weatherColor};
+                color: #ffffff;
+                padding: 6px 10px;
+                border-radius: 8px;
+                font-size: 0.8rem;
+                font-family: var(--font-sans);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+            ">
+                ${weatherIconHtml}
+                <div>
+                    <div style="font-weight:bold; font-size:0.75rem; color:#fff;">CUACA: ${countryData.weather.temp}°C</div>
+                    <div style="font-size:0.65rem; color:#94A3B8;">Hujan: ${countryData.weather.rain}mm | Angin: ${countryData.weather.wind}km/h</div>
+                </div>
+            </div>`,
+            iconSize: [120, 45],
+            iconAnchor: [60, 55] // draw above the port marker
+        });
+
+        activeWeatherMarker = L.marker([port.lat, port.lng], { icon: weatherIcon }).addTo(map);
+    }
+}

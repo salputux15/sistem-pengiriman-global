@@ -158,6 +158,61 @@
                             </div>
                         </div>
 
+                        <!-- Sorotan & Cuaca Negara (Meteo) -->
+                        <div class="card-premium mb-4">
+                            <div class="card-premium-header">
+                                <h5 class="card-premium-title"><i class="fas fa-cloud-meatball"></i> Cuaca &amp; Risiko Negara</h5>
+                            </div>
+                            <div class="card-premium-body">
+                                <div class="mb-3">
+                                    <select class="form-select form-custom" id="main-country-select">
+                                        <option value="" disabled selected>Pilih Negara Fokus...</option>
+                                        @foreach(array_keys($countries) as $name)
+                                        <option value="{{ $name }}">{{ $name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div id="main-country-info" style="display: none;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                        <span class="fw-bold text-charcoal" id="main-country-name">-</span>
+                                        <span class="badge" id="main-country-risk-badge" style="font-size:0.75rem;">-</span>
+                                    </div>
+                                    <div class="small mb-1 d-flex justify-content-between">
+                                        <span class="text-slate-gray">PDB / GDP (Bank Dunia):</span>
+                                        <span class="fw-semibold text-mono" id="main-country-gdp">-</span>
+                                    </div>
+                                    <div class="small mb-1 d-flex justify-content-between">
+                                        <span class="text-slate-gray">Inflasi Lokal:</span>
+                                        <span class="fw-semibold text-mono text-danger" id="main-country-inf">-</span>
+                                    </div>
+                                    <div class="small mb-2 d-flex justify-content-between border-bottom pb-2">
+                                        <span class="text-slate-gray">Nilai Tukar:</span>
+                                        <span class="fw-semibold text-mono text-charcoal" id="main-country-ex">-</span>
+                                    </div>
+                                    <!-- Weather Parameters (Open-Meteo) -->
+                                    <div class="small mb-1 d-flex justify-content-between">
+                                        <span class="text-slate-gray"><i class="fas fa-thermometer-half text-primary mr-1"></i> Suhu:</span>
+                                        <span class="fw-semibold text-mono" id="main-country-temp">-</span>
+                                    </div>
+                                    <div class="small mb-1 d-flex justify-content-between">
+                                        <span class="text-slate-gray"><i class="fas fa-tint text-primary mr-1"></i> Curah Hujan:</span>
+                                        <span class="fw-semibold text-mono" id="main-country-rain">-</span>
+                                    </div>
+                                    <div class="small mb-1 d-flex justify-content-between">
+                                        <span class="text-slate-gray"><i class="fas fa-wind text-primary mr-1"></i> Kecepatan Angin:</span>
+                                        <span class="fw-semibold text-mono" id="main-country-wind">-</span>
+                                    </div>
+                                    <div class="small d-flex justify-content-between">
+                                        <span class="text-slate-gray"><i class="fas fa-bolt text-danger mr-1"></i> Risiko Badai:</span>
+                                        <span class="fw-semibold text-danger" id="main-country-storm">-</span>
+                                    </div>
+                                </div>
+                                <div id="main-country-placeholder" class="text-center py-2 text-slate-gray small">
+                                    Pilih negara untuk memantau cuaca (Open-Meteo) &amp; risiko logistik di peta.
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Watchlist Cepat Widget -->
                         <div class="card-premium">
                             <div class="card-premium-header">
